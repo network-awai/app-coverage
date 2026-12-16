@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CoverageSnapshot } from './CoverageSnapshot.js';
+import type { MigrationRecord } from './MigrationRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,29 +18,45 @@ import type {
 
 export namespace AppView {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deployedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isLive'
-    | 'lastDeployedAt'
-    | 'routePath'
+    | 'isDeployed'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'viewId';
+    | 'viewId'
+    | 'wranglerDomain';
 
   export interface Links {
-    readonly servingViews: CoverageSnapshot.ObjectSet;
+    readonly affectedViews: $SingleLinkAccessor<MigrationRecord>;
+    readonly deployedViews: $SingleLinkAccessor<CoverageSnapshot>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeployedAt'
+     */
+    readonly deployedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -67,21 +84,21 @@ export namespace AppView {
     /**
      *   property status: active
      *
-     *   display name: 'IsLive'
+     *   display name: 'IsDeployed'
      */
-    readonly isLive: $PropType['boolean'] | undefined;
+    readonly isDeployed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastDeployedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastDeployedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RoutePath'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly routePath: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,6 +117,12 @@ export namespace AppView {
      *   display name: 'ViewId'
      */
     readonly viewId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WranglerDomain'
+     */
+    readonly wranglerDomain: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,8 +153,8 @@ export interface AppView extends $ObjectTypeDefinition {
     strictProps: AppView.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AppView';
-    description: 'A Svelte-based frontend view that renders coverage dashboards and coverage UI components.';
-    displayName: 'Application View';
+    description: 'A deployed application view (appview/coverage-ui-c0v3r4g3) that surfaces coverage data via Svelte and Wrangler.';
+    displayName: 'App View';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,13 +162,14 @@ export interface AppView extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      servingViews: $ObjectMetadata.Link<CoverageSnapshot, true>;
+      affectedViews: $ObjectMetadata.Link<MigrationRecord, false>;
+      deployedViews: $ObjectMetadata.Link<CoverageSnapshot, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +178,21 @@ export interface AppView extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeployedAt'
+       */
+      deployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,21 +220,21 @@ export interface AppView extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsLive'
+       *   display name: 'IsDeployed'
        */
-      isLive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isDeployed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastDeployedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastDeployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RoutePath'
+       *   display name: 'RepositoryAnchorId'
        */
-      routePath: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,6 +253,12 @@ export interface AppView extends $ObjectTypeDefinition {
        *   display name: 'ViewId'
        */
       viewId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WranglerDomain'
+       */
+      wranglerDomain: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.AppView';
     status: 'ACTIVE';

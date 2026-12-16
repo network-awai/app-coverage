@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace computeCoverageRate {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    computedAt: {
+      displayName: 'ComputedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -44,14 +56,14 @@ export namespace computeCoverageRate {
     isParityVerified: {
       displayName: 'IsParityVerified';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    measuredAt: {
-      displayName: 'MeasuredAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
     rateValue: {
       displayName: 'RateValue';
@@ -59,8 +71,14 @@ export namespace computeCoverageRate {
       nullable: false;
       type: 'double';
     };
-    sourceModule: {
-      displayName: 'SourceModule';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    suiteName: {
+      displayName: 'SuiteName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,9 +98,13 @@ export namespace computeCoverageRate {
   };
 
   /**
-   * Recalculates the coverage rate for a given module by running the Clojure test suite and producing a new measurement.
+   * Invokes the aiueos/coverage_rate.cljk WASM module to compute a new coverage rate and creates a CoverageRate object.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly computedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,13 +115,15 @@ export namespace computeCoverageRate {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isParityVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isParityVerified: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly measuredAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly rateValue: ActionParam.PrimitiveType<'double'>;
 
-    readonly sourceModule: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly suiteName: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace computeCoverageRate {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Recalculates the coverage rate for a given module by running the Clojure test suite and producing a new measurement.
+     * Invokes the aiueos/coverage_rate.cljk WASM module to compute a new coverage rate and creates a CoverageRate object.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: computeCoverageRate.Params,
@@ -124,28 +148,31 @@ export namespace computeCoverageRate {
 }
 
 /**
- * Recalculates the coverage rate for a given module by running the Clojure test suite and producing a new measurement.
+ * Invokes the aiueos/coverage_rate.cljk WASM module to compute a new coverage rate and creates a CoverageRate object.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [computedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isParityVerified]
- * @param {ActionParam.PrimitiveType<"timestamp">} measuredAt
+ * @param {ActionParam.PrimitiveType<"boolean">} isParityVerified
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"double">} rateValue
- * @param {ActionParam.PrimitiveType<"string">} sourceModule
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} suiteName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface computeCoverageRate extends ActionDefinition<computeCoverageRate.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'computeCoverageRate';
-    description: 'Recalculates the coverage rate for a given module by running the Clojure test suite and producing a new measurement.';
+    description: 'Invokes the aiueos/coverage_rate.cljk WASM module to compute a new coverage rate and creates a CoverageRate object.';
     displayName: 'Compute Coverage Rate';
     modifiedEntities: {
       CoverageRate: {

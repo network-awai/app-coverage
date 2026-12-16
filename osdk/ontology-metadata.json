@@ -2,7 +2,7 @@
   "actionTypes": {
     "complete-migration": {
       "apiName": "complete-migration",
-      "description": "Marks a migration record as completed and records the completion timestamp.",
+      "description": "Marks a migration step as completed and records the validation digest for VALIDATE_AND_EXECUTE admission.",
       "displayName": "Complete Migration",
       "operations": [
         {
@@ -11,13 +11,22 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "completedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CompletedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "createdAt": {
@@ -109,31 +118,40 @@
             }
           }
         },
-        "migrationName": {
+        "isCompleted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsCompleted",
+          "required": true,
+          "typeClasses": []
+        },
+        "migrationStep": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MigrationName",
+          "displayName": "MigrationStep",
           "required": true,
           "typeClasses": []
         },
-        "startedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "StartedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "status": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Status",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -160,7 +178,7 @@
     },
     "compute-coverage-rate": {
       "apiName": "compute-coverage-rate",
-      "description": "Recalculates the coverage rate for a given module by running the Clojure test suite and producing a new measurement.",
+      "description": "Invokes the aiueos/coverage_rate.cljk WASM module to compute a new coverage rate and creates a CoverageRate object.",
       "displayName": "Compute Coverage Rate",
       "operations": [
         {
@@ -169,6 +187,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "computedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ComputedAt",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -264,16 +300,16 @@
           },
           "description": "",
           "displayName": "IsParityVerified",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "measuredAt": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "MeasuredAt",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "rateValue": {
@@ -285,12 +321,21 @@
           "required": true,
           "typeClasses": []
         },
-        "sourceModule": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceModule",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "suiteName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SuiteName",
           "required": true,
           "typeClasses": []
         },
@@ -318,7 +363,7 @@
     },
     "deploy-app-view": {
       "apiName": "deploy-app-view",
-      "description": "Triggers a deployment of the Svelte application view to the edge runtime and marks it as live.",
+      "description": "Triggers deployment of the coverage UI app view via Wrangler and updates deployment status.",
       "displayName": "Deploy App View",
       "operations": [
         {
@@ -327,12 +372,30 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "deployedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DeployedAt",
           "required": true,
           "typeClasses": []
         },
@@ -416,31 +479,31 @@
             }
           }
         },
-        "isLive": {
+        "isDeployed": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsLive",
-          "required": false,
-          "typeClasses": []
-        },
-        "lastDeployedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastDeployedAt",
+          "displayName": "IsDeployed",
           "required": true,
           "typeClasses": []
         },
-        "routePath": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RoutePath",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -469,6 +532,15 @@
           "displayName": "ViewId",
           "required": true,
           "typeClasses": []
+        },
+        "wranglerDomain": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "WranglerDomain",
+          "required": false,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.deploy-app-view",
@@ -476,7 +548,7 @@
     },
     "generate-coverage-snapshot": {
       "apiName": "generate-coverage-snapshot",
-      "description": "Produces a new JSON snapshot of current coverage data and places it in the static asset directory.",
+      "description": "Captures the current coverage rate into an immutable snapshot stored as latest.json.",
       "displayName": "Generate Coverage Snapshot",
       "operations": [
         {
@@ -485,12 +557,21 @@
         }
       ],
       "parameters": {
-        "assetPath": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AssetPath",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "capturedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CapturedAt",
           "required": true,
           "typeClasses": []
         },
@@ -548,15 +629,6 @@
             }
           }
         },
-        "generatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "GeneratedAt",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -592,21 +664,39 @@
             }
           }
         },
-        "recordCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "RecordCount",
-          "required": false,
-          "typeClasses": []
-        },
-        "snapshotType": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SnapshotType",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "snapshotPath": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SnapshotPath",
+          "required": true,
+          "typeClasses": []
+        },
+        "snapshotRate": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "SnapshotRate",
           "required": true,
           "typeClasses": []
         },
@@ -634,7 +724,7 @@
     },
     "publish-wasm-artifact": {
       "apiName": "publish-wasm-artifact",
-      "description": "Transitions a WASM artifact from draft to published state, making it available for edge computation.",
+      "description": "Publishes a compiled WASM artifact with provenance metadata and marks it as published.",
       "displayName": "Publish WASM Artifact",
       "operations": [
         {
@@ -652,13 +742,13 @@
           "required": true,
           "typeClasses": []
         },
-        "compiledAt": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CompiledAt",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -750,21 +840,48 @@
             }
           }
         },
-        "publicationStatus": {
+        "isPublished": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsPublished",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PublicationStatus",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "sourceClojurePath": {
+        "publishedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PublishedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceClojurePath",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sha256Digest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Sha256Digest",
           "required": true,
           "typeClasses": []
         },
@@ -792,7 +909,7 @@
     },
     "register-kotoba-entry": {
       "apiName": "register-kotoba-entry",
-      "description": "Adds a new class definition to the Kotoba registry with role and invariant metadata.",
+      "description": "Registers a new Kotoba S-form concept in the registry with role and invariant constraints.",
       "displayName": "Register Kotoba Entry",
       "operations": [
         {
@@ -801,12 +918,21 @@
         }
       ],
       "parameters": {
-        "className": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ClassName",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "conceptName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ConceptName",
           "required": true,
           "typeClasses": []
         },
@@ -899,12 +1025,21 @@
             }
           }
         },
-        "isActive": {
+        "invariantText": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsActive",
+          "displayName": "InvariantText",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -914,7 +1049,16 @@
           },
           "description": "",
           "displayName": "RegisteredAt",
-          "required": true,
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "roleDescription": {
@@ -951,117 +1095,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for network-awai/app-coverage under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AppView": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1070,11 +1206,21 @@
       },
       "linkTypes": [
         {
-          "apiName": "servingViews",
-          "cardinality": "MANY",
-          "displayName": "servingViews",
-          "linkTypeRid": "ri.AppView.serves-snapshot.CoverageSnapshot",
+          "apiName": "deployedViews",
+          "cardinality": "ONE",
+          "displayName": "deployedViews",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CoverageSnapshot.deploys-to-app-view.AppView",
           "objectTypeApiName": "CoverageSnapshot",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "affectedViews",
+          "cardinality": "ONE",
+          "displayName": "affectedViews",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.MigrationRecord.tracks-migration.AppView",
+          "objectTypeApiName": "MigrationRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1082,8 +1228,8 @@
         "aliases": [],
         "apiName": "AppView",
         "datasources": [],
-        "description": "A Svelte-based frontend view that renders coverage dashboards and coverage UI components.",
-        "displayName": "Application View",
+        "description": "A deployed application view (appview/coverage-ui-c0v3r4g3) that surfaces coverage data via Svelte and Wrangler.",
+        "displayName": "App View",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1092,12 +1238,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AppView.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.AppView.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "deployedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "DeployedAt",
+            "rid": "ri.AppView.deployedAt",
             "status": {
               "type": "active"
             },
@@ -1152,36 +1322,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isLive": {
+          "isDeployed": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsLive",
-            "rid": "ri.AppView.isLive",
+            "displayName": "IsDeployed",
+            "rid": "ri.AppView.isDeployed",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastDeployedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastDeployedAt",
-            "rid": "ri.AppView.lastDeployedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "routePath": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RoutePath",
-            "rid": "ri.AppView.routePath",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AppView.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AppView.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1223,6 +1393,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "wranglerDomain": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "WranglerDomain",
+            "rid": "ri.AppView.wranglerDomain",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.AppView",
@@ -1234,7 +1416,7 @@
     "CoverageRate": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1243,28 +1425,37 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceRates",
+          "apiName": "sourceCoverageRate",
           "cardinality": "MANY",
-          "displayName": "sourceRates",
+          "displayName": "sourceCoverageRate",
           "linkTypeRid": "ri.CoverageRate.produces-wasm-artifact.WasmArtifact",
           "objectTypeApiName": "WasmArtifact",
           "status": "ACTIVE"
         },
         {
-          "apiName": "registryEntries",
-          "cardinality": "ONE",
-          "displayName": "registryEntries",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KotobaRegistryEntry.registers-coverage-concept.CoverageRate",
+          "apiName": "sourceRate",
+          "cardinality": "MANY",
+          "displayName": "sourceRate",
+          "linkTypeRid": "ri.CoverageRate.validates-with-entry.KotobaRegistryEntry",
           "objectTypeApiName": "KotobaRegistryEntry",
           "status": "ACTIVE"
         },
         {
-          "apiName": "validatedRates",
-          "cardinality": "MANY",
-          "displayName": "validatedRates",
-          "linkTypeRid": "ri.CoverageRate.validates-with-snapshot.CoverageSnapshot",
-          "objectTypeApiName": "CoverageSnapshot",
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.network-awai-app-coverage-to-repository-anchor.CoverageRate",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.network-awai-app-coverage-to-canonical-parent.CoverageRate",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1272,7 +1463,7 @@
         "aliases": [],
         "apiName": "CoverageRate",
         "datasources": [],
-        "description": "A computed code coverage metric derived from Clojure/Kotoba test suites and WASM compilation artifacts.",
+        "description": "Computed code coverage rate for a given test suite or BPMN flow, derived from aiueos/coverage-rate.edn and coverage_rate.cljk.",
         "displayName": "Coverage Rate",
         "icon": {
           "color": "#2D72D2",
@@ -1282,6 +1473,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CoverageRate.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "computedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ComputedAt",
+            "rid": "ri.CoverageRate.computedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1354,12 +1569,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "measuredAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "MeasuredAt",
-            "rid": "ri.CoverageRate.measuredAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CoverageRate.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1378,12 +1593,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceModule": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceModule",
-            "rid": "ri.CoverageRate.sourceModule",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CoverageRate.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "suiteName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SuiteName",
+            "rid": "ri.CoverageRate.suiteName",
             "status": {
               "type": "active"
             },
@@ -1424,7 +1651,7 @@
     "CoverageSnapshot": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1433,21 +1660,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "servedSnapshots",
-          "cardinality": "ONE",
-          "displayName": "servedSnapshots",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AppView.serves-snapshot.CoverageSnapshot",
+          "apiName": "sourceSnapshot",
+          "cardinality": "MANY",
+          "displayName": "sourceSnapshot",
+          "linkTypeRid": "ri.CoverageSnapshot.deploys-to-app-view.AppView",
           "objectTypeApiName": "AppView",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "validationSnapshots",
-          "cardinality": "ONE",
-          "displayName": "validationSnapshots",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CoverageRate.validates-with-snapshot.CoverageSnapshot",
-          "objectTypeApiName": "CoverageRate",
           "status": "ACTIVE"
         }
       ],
@@ -1455,7 +1672,7 @@
         "aliases": [],
         "apiName": "CoverageSnapshot",
         "datasources": [],
-        "description": "A point-in-time JSON snapshot of coverage data served as static assets to the application view.",
+        "description": "An immutable point-in-time snapshot of coverage data, stored as latest.json in the app view static assets.",
         "displayName": "Coverage Snapshot",
         "icon": {
           "color": "#2D72D2",
@@ -1465,12 +1682,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "assetPath": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AssetPath",
-            "rid": "ri.CoverageSnapshot.assetPath",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CoverageSnapshot.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "capturedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CapturedAt",
+            "rid": "ri.CoverageSnapshot.capturedAt",
             "status": {
               "type": "active"
             },
@@ -1525,18 +1754,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "generatedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "GeneratedAt",
-            "rid": "ri.CoverageSnapshot.generatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1549,24 +1766,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "recordCount": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "RecordCount",
-            "rid": "ri.CoverageSnapshot.recordCount",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CoverageSnapshot.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "snapshotType": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SnapshotType",
-            "rid": "ri.CoverageSnapshot.snapshotType",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CoverageSnapshot.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "snapshotPath": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SnapshotPath",
+            "rid": "ri.CoverageSnapshot.snapshotPath",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "snapshotRate": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "SnapshotRate",
+            "rid": "ri.CoverageSnapshot.snapshotRate",
             "status": {
               "type": "active"
             },
@@ -1607,7 +1848,7 @@
     "KotobaRegistryEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1616,10 +1857,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "registeredConcepts",
-          "cardinality": "MANY",
-          "displayName": "registeredConcepts",
-          "linkTypeRid": "ri.KotobaRegistryEntry.registers-coverage-concept.CoverageRate",
+          "apiName": "registeredEntries",
+          "cardinality": "ONE",
+          "displayName": "registeredEntries",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.WasmArtifact.registers-kotoba-entry.KotobaRegistryEntry",
+          "objectTypeApiName": "WasmArtifact",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "validationEntries",
+          "cardinality": "ONE",
+          "displayName": "validationEntries",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CoverageRate.validates-with-entry.KotobaRegistryEntry",
           "objectTypeApiName": "CoverageRate",
           "status": "ACTIVE"
         }
@@ -1628,7 +1879,7 @@
         "aliases": [],
         "apiName": "KotobaRegistryEntry",
         "datasources": [],
-        "description": "A typed entry in the Kotoba registry that maps coverage concepts to ontology classes.",
+        "description": "A registered Kotoba S-form concept entry in the kotoba/src/registry.ts system, used for domain-governed artifact validation.",
         "displayName": "Kotoba Registry Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1638,12 +1889,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "className": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ClassName",
-            "rid": "ri.KotobaRegistryEntry.className",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotobaRegistryEntry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "conceptName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ConceptName",
+            "rid": "ri.KotobaRegistryEntry.conceptName",
             "status": {
               "type": "active"
             },
@@ -1710,12 +1973,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "invariantText": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsActive",
-            "rid": "ri.KotobaRegistryEntry.isActive",
+            "displayName": "InvariantText",
+            "rid": "ri.KotobaRegistryEntry.invariantText",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotobaRegistryEntry.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1728,6 +2003,18 @@
             },
             "displayName": "RegisteredAt",
             "rid": "ri.KotobaRegistryEntry.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotobaRegistryEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1780,7 +2067,7 @@
     "MigrationRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1789,12 +2076,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "trackedArtifacts",
-          "cardinality": "ONE",
-          "displayName": "trackedArtifacts",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WasmArtifact.tracks-migration.MigrationRecord",
-          "objectTypeApiName": "WasmArtifact",
+          "apiName": "migrationRecord",
+          "cardinality": "MANY",
+          "displayName": "migrationRecord",
+          "linkTypeRid": "ri.MigrationRecord.tracks-migration.AppView",
+          "objectTypeApiName": "AppView",
           "status": "ACTIVE"
         }
       ],
@@ -1802,7 +2088,7 @@
         "aliases": [],
         "apiName": "MigrationRecord",
         "datasources": [],
-        "description": "A tracked migration step in the EDN migration pipeline for transitioning coverage data between formats.",
+        "description": "Tracks the state of a migration step from the legacy system to the OSDK-governed ontology, per MIGRATION-TODO.md and migration.edn.",
         "displayName": "Migration Record",
         "icon": {
           "color": "#2D72D2",
@@ -1812,6 +2098,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MigrationRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "completedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1884,36 +2182,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "migrationName": {
+          "isCompleted": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "MigrationName",
-            "rid": "ri.MigrationRecord.migrationName",
+            "displayName": "IsCompleted",
+            "rid": "ri.MigrationRecord.isCompleted",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "startedAt": {
+          "migrationStep": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "StartedAt",
-            "rid": "ri.MigrationRecord.startedAt",
+            "displayName": "MigrationStep",
+            "rid": "ri.MigrationRecord.migrationStep",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "status": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Status",
-            "rid": "ri.MigrationRecord.status",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MigrationRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MigrationRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1954,7 +2264,7 @@
     "WasmArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1963,20 +2273,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "producedArtifacts",
+          "apiName": "derivedArtifacts",
           "cardinality": "ONE",
-          "displayName": "producedArtifacts",
+          "displayName": "derivedArtifacts",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.CoverageRate.produces-wasm-artifact.WasmArtifact",
           "objectTypeApiName": "CoverageRate",
           "status": "ACTIVE"
         },
         {
-          "apiName": "migrationHistory",
+          "apiName": "sourceArtifact",
           "cardinality": "MANY",
-          "displayName": "migrationHistory",
-          "linkTypeRid": "ri.WasmArtifact.tracks-migration.MigrationRecord",
-          "objectTypeApiName": "MigrationRecord",
+          "displayName": "sourceArtifact",
+          "linkTypeRid": "ri.WasmArtifact.registers-kotoba-entry.KotobaRegistryEntry",
+          "objectTypeApiName": "KotobaRegistryEntry",
           "status": "ACTIVE"
         }
       ],
@@ -1984,7 +2294,7 @@
         "aliases": [],
         "apiName": "WasmArtifact",
         "datasources": [],
-        "description": "A compiled WebAssembly binary produced from Clojure source, used for on-chain or edge computation.",
+        "description": "A compiled WebAssembly binary produced from aiueos/coverage_rate.cljk, tracked with provenance and publication metadata.",
         "displayName": "WASM Artifact",
         "icon": {
           "color": "#2D72D2",
@@ -2006,12 +2316,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "compiledAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CompiledAt",
-            "rid": "ri.WasmArtifact.compiledAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WasmArtifact.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2078,24 +2388,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "publicationStatus": {
+          "isPublished": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "PublicationStatus",
-            "rid": "ri.WasmArtifact.publicationStatus",
+            "displayName": "IsPublished",
+            "rid": "ri.WasmArtifact.isPublished",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceClojurePath": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceClojurePath",
-            "rid": "ri.WasmArtifact.sourceClojurePath",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WasmArtifact.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "publishedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "PublishedAt",
+            "rid": "ri.WasmArtifact.publishedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WasmArtifact.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sha256Digest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Sha256Digest",
+            "rid": "ri.WasmArtifact.sha256Digest",
             "status": {
               "type": "active"
             },
@@ -2132,54 +2478,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "networkAwaiAppCoverageGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "networkAwaiAppCoverageGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.network-awai-app-coverage-to-repository-anchor.CoverageRate",
+          "objectTypeApiName": "CoverageRate",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "networkAwaiAppCoverageDomainItems",
+          "cardinality": "MANY",
+          "displayName": "networkAwaiAppCoverageDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.network-awai-app-coverage-to-canonical-parent.CoverageRate",
+          "objectTypeApiName": "CoverageRate",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "networkAwaiAppCoverage",
-    "description": "Ontology for tracking code coverage rates across AIUEOS WASM modules, Kotoba registry entries, and Svelte application views within the network-awai ecosystem.",
+    "description": "Ontology for tracking code coverage rates, WASM artifact provenance, Kotoba registry entries, and migration state across the network-awai/app-coverage repository.",
     "displayName": "App Coverage Ontology",
     "rid": "ri.ontology.main.ontology.network-awai-app-coverage-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

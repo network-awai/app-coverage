@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for network-awai/app-coverage under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,20 +128,23 @@ export const objCoverageRate = defineObject({
   apiName: "CoverageRate",
   displayName: "Coverage Rate",
   pluralDisplayName: "Coverage Rates",
-  description: "A computed code coverage metric derived from Clojure/Kotoba test suites and WASM compilation artifacts.",
+  description: "Computed code coverage rate for a given test suite or BPMN flow, derived from aiueos/coverage-rate.edn and coverage_rate.cljk.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
+    suiteName: str(),
     rateValue: dbl(),
-    measuredAt: ts(),
-    sourceModule: str(),
     isParityVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    computedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -107,20 +154,23 @@ export const objWasmArtifact = defineObject({
   apiName: "WasmArtifact",
   displayName: "WASM Artifact",
   pluralDisplayName: "WASM Artifacts",
-  description: "A compiled WebAssembly binary produced from Clojure source, used for on-chain or edge computation.",
+  description: "A compiled WebAssembly binary produced from aiueos/coverage_rate.cljk, tracked with provenance and publication metadata.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     artifactPath: str(),
-    sourceClojurePath: str(),
-    compiledAt: ts(),
-    publicationStatus: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sha256Digest: str(),
+    isPublished: bool(),
+    publishedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -130,66 +180,23 @@ export const objKotobaRegistryEntry = defineObject({
   apiName: "KotobaRegistryEntry",
   displayName: "Kotoba Registry Entry",
   pluralDisplayName: "Kotoba Registry Entrys",
-  description: "A typed entry in the Kotoba registry that maps coverage concepts to ontology classes.",
+  description: "A registered Kotoba S-form concept entry in the kotoba/src/registry.ts system, used for domain-governed artifact validation.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    className: str(),
+    conceptName: str(),
     roleDescription: str(),
+    invariantText: str(),
     registeredAt: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAppView = defineObject({
-  apiName: "AppView",
-  displayName: "Application View",
-  pluralDisplayName: "Application Views",
-  description: "A Svelte-based frontend view that renders coverage dashboards and coverage UI components.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    viewId: str(),
-    routePath: str(),
-    lastDeployedAt: ts(),
-    isLive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCoverageSnapshot = defineObject({
-  apiName: "CoverageSnapshot",
-  displayName: "Coverage Snapshot",
-  pluralDisplayName: "Coverage Snapshots",
-  description: "A point-in-time JSON snapshot of coverage data served as static assets to the application view.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    snapshotType: str(),
-    assetPath: str(),
-    generatedAt: ts(),
-    recordCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -199,20 +206,73 @@ export const objMigrationRecord = defineObject({
   apiName: "MigrationRecord",
   displayName: "Migration Record",
   pluralDisplayName: "Migration Records",
-  description: "A tracked migration step in the EDN migration pipeline for transitioning coverage data between formats.",
+  description: "Tracks the state of a migration step from the legacy system to the OSDK-governed ontology, per MIGRATION-TODO.md and migration.edn.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    migrationName: str(),
-    status: str(),
-    startedAt: ts(),
+    migrationStep: str(),
+    isCompleted: bool(),
     completedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objAppView = defineObject({
+  apiName: "AppView",
+  displayName: "App View",
+  pluralDisplayName: "App Views",
+  description: "A deployed application view (appview/coverage-ui-c0v3r4g3) that surfaces coverage data via Svelte and Wrangler.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    viewId: str(),
+    isDeployed: bool(),
+    deployedAt: ts(),
+    wranglerDomain: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objCoverageSnapshot = defineObject({
+  apiName: "CoverageSnapshot",
+  displayName: "Coverage Snapshot",
+  pluralDisplayName: "Coverage Snapshots",
+  description: "An immutable point-in-time snapshot of coverage data, stored as latest.json in the app view static assets.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    snapshotPath: str(),
+    snapshotRate: dbl(),
+    capturedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -223,64 +283,64 @@ export const linkProducesWasmArtifact = defineLink({
   one: {
     object: objCoverageRate,
     metadata: {
-      apiName: "sourceRates",
-      displayName: "sourceRates",
-      pluralDisplayName: "sourceRates",
+      apiName: "sourceCoverageRate",
+      displayName: "sourceCoverageRate",
+      pluralDisplayName: "sourceCoverageRate",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objWasmArtifact,
     metadata: {
-      apiName: "producedArtifacts",
-      displayName: "producedArtifacts",
-      pluralDisplayName: "producedArtifacts",
+      apiName: "derivedArtifacts",
+      displayName: "derivedArtifacts",
+      pluralDisplayName: "derivedArtifacts",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkRegistersCoverageConcept = defineLink({
-  apiName: "registersCoverageConcept",
+export const linkRegistersKotobaEntry = defineLink({
+  apiName: "registersKotobaEntry",
   one: {
+    object: objWasmArtifact,
+    metadata: {
+      apiName: "sourceArtifact",
+      displayName: "sourceArtifact",
+      pluralDisplayName: "sourceArtifact",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objKotobaRegistryEntry,
     metadata: {
-      apiName: "registeredConcepts",
-      displayName: "registeredConcepts",
-      pluralDisplayName: "registeredConcepts",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objCoverageRate,
-    metadata: {
-      apiName: "registryEntries",
-      displayName: "registryEntries",
-      pluralDisplayName: "registryEntries",
+      apiName: "registeredEntries",
+      displayName: "registeredEntries",
+      pluralDisplayName: "registeredEntries",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkServesSnapshot = defineLink({
-  apiName: "servesSnapshot",
+export const linkDeploysToAppView = defineLink({
+  apiName: "deploysToAppView",
   one: {
-    object: objAppView,
+    object: objCoverageSnapshot,
     metadata: {
-      apiName: "servingViews",
-      displayName: "servingViews",
-      pluralDisplayName: "servingViews",
+      apiName: "sourceSnapshot",
+      displayName: "sourceSnapshot",
+      pluralDisplayName: "sourceSnapshot",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objCoverageSnapshot,
+    object: objAppView,
     metadata: {
-      apiName: "servedSnapshots",
-      displayName: "servedSnapshots",
-      pluralDisplayName: "servedSnapshots",
+      apiName: "deployedViews",
+      displayName: "deployedViews",
+      pluralDisplayName: "deployedViews",
       visibility: "NORMAL",
     },
   },
@@ -290,60 +350,106 @@ export const linkServesSnapshot = defineLink({
 export const linkTracksMigration = defineLink({
   apiName: "tracksMigration",
   one: {
-    object: objWasmArtifact,
+    object: objMigrationRecord,
     metadata: {
-      apiName: "migrationHistory",
-      displayName: "migrationHistory",
-      pluralDisplayName: "migrationHistory",
+      apiName: "migrationRecord",
+      displayName: "migrationRecord",
+      pluralDisplayName: "migrationRecord",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objMigrationRecord,
+    object: objAppView,
     metadata: {
-      apiName: "trackedArtifacts",
-      displayName: "trackedArtifacts",
-      pluralDisplayName: "trackedArtifacts",
+      apiName: "affectedViews",
+      displayName: "affectedViews",
+      pluralDisplayName: "affectedViews",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkValidatesWithSnapshot = defineLink({
-  apiName: "validatesWithSnapshot",
+export const linkValidatesWithEntry = defineLink({
+  apiName: "validatesWithEntry",
   one: {
     object: objCoverageRate,
     metadata: {
-      apiName: "validatedRates",
-      displayName: "validatedRates",
-      pluralDisplayName: "validatedRates",
+      apiName: "sourceRate",
+      displayName: "sourceRate",
+      pluralDisplayName: "sourceRate",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objCoverageSnapshot,
+    object: objKotobaRegistryEntry,
     metadata: {
-      apiName: "validationSnapshots",
-      displayName: "validationSnapshots",
-      pluralDisplayName: "validationSnapshots",
+      apiName: "validationEntries",
+      displayName: "validationEntries",
+      pluralDisplayName: "validationEntries",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "networkAwaiAppCoverageToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "networkAwaiAppCoverageGovernedRecords",
+      displayName: "networkAwaiAppCoverageGovernedRecords",
+      pluralDisplayName: "networkAwaiAppCoverageGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCoverageRate,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "networkAwaiAppCoverageToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "networkAwaiAppCoverageDomainItems",
+      displayName: "networkAwaiAppCoverageDomainItems",
+      pluralDisplayName: "networkAwaiAppCoverageDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCoverageRate,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionComputeCoverageRate = defineCreateObjectAction({
   objectType: objCoverageRate,
   apiName: "compute-coverage-rate",
   displayName: "Compute Coverage Rate",
-  description: "Recalculates the coverage rate for a given module by running the Clojure test suite and producing a new measurement.",
+  description: "Invokes the aiueos/coverage_rate.cljk WASM module to compute a new coverage rate and creates a CoverageRate object.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
+    suiteName: reqStr(),
     rateValue: reqDbl(),
-    measuredAt: reqTs(),
-    sourceModule: reqStr(),
+    isParityVerified: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -356,13 +462,13 @@ export const actionPublishWasmArtifact = defineCreateObjectAction({
   objectType: objWasmArtifact,
   apiName: "publish-wasm-artifact",
   displayName: "Publish WASM Artifact",
-  description: "Transitions a WASM artifact from draft to published state, making it available for edge computation.",
+  description: "Publishes a compiled WASM artifact with provenance metadata and marks it as published.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     artifactPath: reqStr(),
-    sourceClojurePath: reqStr(),
-    compiledAt: reqTs(),
+    sha256Digest: reqStr(),
+    isPublished: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -375,51 +481,13 @@ export const actionRegisterKotobaEntry = defineCreateObjectAction({
   objectType: objKotobaRegistryEntry,
   apiName: "register-kotoba-entry",
   displayName: "Register Kotoba Entry",
-  description: "Adds a new class definition to the Kotoba registry with role and invariant metadata.",
+  description: "Registers a new Kotoba S-form concept in the registry with role and invariant constraints.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    className: reqStr(),
+    conceptName: reqStr(),
     roleDescription: reqStr(),
-    registeredAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionDeployAppView = defineCreateObjectAction({
-  objectType: objAppView,
-  apiName: "deploy-app-view",
-  displayName: "Deploy App View",
-  description: "Triggers a deployment of the Svelte application view to the edge runtime and marks it as live.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    viewId: reqStr(),
-    routePath: reqStr(),
-    lastDeployedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionGenerateCoverageSnapshot = defineCreateObjectAction({
-  objectType: objCoverageSnapshot,
-  apiName: "generate-coverage-snapshot",
-  displayName: "Generate Coverage Snapshot",
-  description: "Produces a new JSON snapshot of current coverage data and places it in the static asset directory.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    snapshotType: reqStr(),
-    assetPath: reqStr(),
-    generatedAt: reqTs(),
+    invariantText: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -432,13 +500,51 @@ export const actionCompleteMigration = defineCreateObjectAction({
   objectType: objMigrationRecord,
   apiName: "complete-migration",
   displayName: "Complete Migration",
-  description: "Marks a migration record as completed and records the completion timestamp.",
+  description: "Marks a migration step as completed and records the validation digest for VALIDATE_AND_EXECUTE admission.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    migrationName: reqStr(),
-    status: reqStr(),
-    startedAt: reqTs(),
+    migrationStep: reqStr(),
+    isCompleted: reqBool(),
+    completedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionDeployAppView = defineCreateObjectAction({
+  objectType: objAppView,
+  apiName: "deploy-app-view",
+  displayName: "Deploy App View",
+  description: "Triggers deployment of the coverage UI app view via Wrangler and updates deployment status.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    viewId: reqStr(),
+    isDeployed: reqBool(),
+    deployedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionGenerateCoverageSnapshot = defineCreateObjectAction({
+  objectType: objCoverageSnapshot,
+  apiName: "generate-coverage-snapshot",
+  displayName: "Generate Coverage Snapshot",
+  description: "Captures the current coverage rate into an immutable snapshot stored as latest.json.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    snapshotPath: reqStr(),
+    snapshotRate: reqDbl(),
+    capturedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

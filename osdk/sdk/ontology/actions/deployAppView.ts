@@ -11,8 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deployAppView {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    deployedAt: {
+      displayName: 'DeployedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
@@ -41,22 +53,22 @@ export namespace deployAppView {
       nullable: false;
       type: 'string';
     };
-    isLive: {
-      displayName: 'IsLive';
+    isDeployed: {
+      displayName: 'IsDeployed';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    lastDeployedAt: {
-      displayName: 'LastDeployedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
-    routePath: {
-      displayName: 'RoutePath';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -77,13 +89,23 @@ export namespace deployAppView {
       nullable: false;
       type: 'string';
     };
+    wranglerDomain: {
+      displayName: 'WranglerDomain';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
   };
 
   /**
-   * Triggers a deployment of the Svelte application view to the edge runtime and marks it as live.
+   * Triggers deployment of the coverage UI app view via Wrangler and updates deployment status.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly deployedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -93,23 +115,25 @@ export namespace deployAppView {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isLive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isDeployed: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastDeployedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly routePath: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly viewId: ActionParam.PrimitiveType<'string'>;
+
+    readonly wranglerDomain?: ActionParam.PrimitiveType<'string'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers a deployment of the Svelte application view to the edge runtime and marks it as live.
+     * Triggers deployment of the coverage UI app view via Wrangler and updates deployment status.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deployAppView.Params,
@@ -124,28 +148,31 @@ export namespace deployAppView {
 }
 
 /**
- * Triggers a deployment of the Svelte application view to the edge runtime and marks it as live.
+ * Triggers deployment of the coverage UI app view via Wrangler and updates deployment status.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} deployedAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isLive]
- * @param {ActionParam.PrimitiveType<"timestamp">} lastDeployedAt
- * @param {ActionParam.PrimitiveType<"string">} routePath
+ * @param {ActionParam.PrimitiveType<"boolean">} isDeployed
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} viewId
+ * @param {ActionParam.PrimitiveType<"string">} [wranglerDomain]
  */
 export interface deployAppView extends ActionDefinition<deployAppView.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deployAppView';
-    description: 'Triggers a deployment of the Svelte application view to the edge runtime and marks it as live.';
+    description: 'Triggers deployment of the coverage UI app view via Wrangler and updates deployment status.';
     displayName: 'Deploy App View';
     modifiedEntities: {
       AppView: {

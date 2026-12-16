@@ -1,0 +1,24 @@
+; Markdown Documentation OaC Manifest for network-awai/app-coverage
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology network.awai.networkawaiappcoverage.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "network-awai/app-coverage")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 2)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "MIGRATION-TODO.md")
+    (:md/role :doc)
+    (:md/bytes 5083)
+    (:md/sha256 "9c8f6e2fed484ec99653e13919ebd20861c121757ccde45c4a1ce91ede127edf"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "docs/coverage-rate-aiueos-dapp.md")
+    (:md/role :doc)
+    (:md/bytes 2200)
+    (:md/sha256 "516d3970275eeecdbdd0a63a0b29bd7a33cfacc2c25cb92f38f193332c8963ef"))
+
+)

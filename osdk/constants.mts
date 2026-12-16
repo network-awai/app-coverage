@@ -3,8 +3,30 @@ export const ONTOLOGY_RID = "ri.ontology.main.ontology.network-awai-app-coverage
 export const ONTOLOGY_NAMESPACE = "network.awai.networkawaiappcoverage" as const;
 export const ONTOLOGY_API_NAME = "networkAwaiAppCoverage" as const;
 export const ONTOLOGY_DISPLAY_NAME = "App Coverage Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for tracking code coverage rates across AIUEOS WASM modules, Kotoba registry entries, and Svelte application views within the network-awai ecosystem." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_SUMMARY = "Ontology for tracking code coverage rates, WASM artifact provenance, Kotoba registry entries, and migration state across the network-awai/app-coverage repository." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "networkAwaiAppCoverageToRepositoryAnchor",
+    "fromObject": "CoverageRate",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "networkAwaiAppCoverageToCanonicalParent",
+    "fromObject": "CoverageRate",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 2 as const;
 export const SDK_PACKAGE_NAME = "@itonami/network-awai-app-coverage-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
@@ -20,9 +42,9 @@ export const OBJECT_TYPE_PRIMARY_KEYS = {
   "CoverageRate": "entityId",
   "WasmArtifact": "entityId",
   "KotobaRegistryEntry": "entityId",
+  "MigrationRecord": "entityId",
   "AppView": "entityId",
-  "CoverageSnapshot": "entityId",
-  "MigrationRecord": "entityId"
+  "CoverageSnapshot": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
   "compute-coverage-rate": {
@@ -37,16 +59,16 @@ export const ACTION_BINDINGS = {
     "objectType": "KotobaRegistryEntry",
     "primaryKey": "entityId"
   },
+  "complete-migration": {
+    "objectType": "MigrationRecord",
+    "primaryKey": "entityId"
+  },
   "deploy-app-view": {
     "objectType": "AppView",
     "primaryKey": "entityId"
   },
   "generate-coverage-snapshot": {
     "objectType": "CoverageSnapshot",
-    "primaryKey": "entityId"
-  },
-  "complete-migration": {
-    "objectType": "MigrationRecord",
     "primaryKey": "entityId"
   }
 } as const;
