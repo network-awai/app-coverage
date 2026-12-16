@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { WasmArtifact } from './WasmArtifact.js';
 import type { CoverageRate } from './CoverageRate.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -17,29 +18,39 @@ import type {
 
 export namespace KotobaRegistryEntry {
   export type PropertyKeys =
-    | 'className'
+    | 'canonicalTargetId'
+    | 'conceptName'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
+    | 'invariantText'
+    | 'ontologyVerificationState'
     | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'roleDescription'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly registeredConcepts: CoverageRate.ObjectSet;
+    readonly registeredEntries: $SingleLinkAccessor<WasmArtifact>;
+    readonly validationEntries: $SingleLinkAccessor<CoverageRate>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ClassName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly className: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptName'
+     */
+    readonly conceptName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,15 +84,27 @@ export namespace KotobaRegistryEntry {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'InvariantText'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly invariantText: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RegisteredAt'
      */
     readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +153,7 @@ export interface KotobaRegistryEntry extends $ObjectTypeDefinition {
     strictProps: KotobaRegistryEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaRegistryEntry';
-    description: 'A typed entry in the Kotoba registry that maps coverage concepts to ontology classes.';
+    description: 'A registered Kotoba S-form concept entry in the kotoba/src/registry.ts system, used for domain-governed artifact validation.';
     displayName: 'Kotoba Registry Entry';
     icon: {
       type: 'blueprint';
@@ -139,13 +162,14 @@ export interface KotobaRegistryEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      registeredConcepts: $ObjectMetadata.Link<CoverageRate, true>;
+      registeredEntries: $ObjectMetadata.Link<WasmArtifact, false>;
+      validationEntries: $ObjectMetadata.Link<CoverageRate, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +178,15 @@ export interface KotobaRegistryEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ClassName'
+       *   display name: 'CanonicalTargetId'
        */
-      className: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptName'
+       */
+      conceptName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,15 +220,27 @@ export interface KotobaRegistryEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'InvariantText'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      invariantText: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RegisteredAt'
        */
       registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -17,11 +17,11 @@ export namespace publishWasmArtifact {
       nullable: false;
       type: 'string';
     };
-    compiledAt: {
-      displayName: 'CompiledAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -53,14 +53,32 @@ export namespace publishWasmArtifact {
       nullable: false;
       type: 'string';
     };
-    publicationStatus: {
-      displayName: 'PublicationStatus';
+    isPublished: {
+      displayName: 'IsPublished';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    sourceClojurePath: {
-      displayName: 'SourceClojurePath';
+    publishedAt: {
+      displayName: 'PublishedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sha256Digest: {
+      displayName: 'Sha256Digest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,12 +98,12 @@ export namespace publishWasmArtifact {
   };
 
   /**
-   * Transitions a WASM artifact from draft to published state, making it available for edge computation.
+   * Publishes a compiled WASM artifact with provenance metadata and marks it as published.
    */
   export interface Params {
     readonly artifactPath: ActionParam.PrimitiveType<'string'>;
 
-    readonly compiledAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -97,9 +115,15 @@ export namespace publishWasmArtifact {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly publicationStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly isPublished: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly sourceClojurePath: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sha256Digest: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace publishWasmArtifact {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Transitions a WASM artifact from draft to published state, making it available for edge computation.
+     * Publishes a compiled WASM artifact with provenance metadata and marks it as published.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishWasmArtifact.Params,
@@ -124,28 +148,31 @@ export namespace publishWasmArtifact {
 }
 
 /**
- * Transitions a WASM artifact from draft to published state, making it available for edge computation.
+ * Publishes a compiled WASM artifact with provenance metadata and marks it as published.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} artifactPath
- * @param {ActionParam.PrimitiveType<"timestamp">} compiledAt
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [publicationStatus]
- * @param {ActionParam.PrimitiveType<"string">} sourceClojurePath
+ * @param {ActionParam.PrimitiveType<"boolean">} isPublished
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sha256Digest
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface publishWasmArtifact extends ActionDefinition<publishWasmArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishWasmArtifact';
-    description: 'Transitions a WASM artifact from draft to published state, making it available for edge computation.';
+    description: 'Publishes a compiled WASM artifact with provenance metadata and marks it as published.';
     displayName: 'Publish WASM Artifact';
     modifiedEntities: {
       WasmArtifact: {

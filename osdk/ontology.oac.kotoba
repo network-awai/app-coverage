@@ -6,117 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "network-awai/app-coverage")
   (:iri-base "https://itonami.cloud/ns/network-awai-app-coverage#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :network-awai-app-coverage/CoverageRate
     (:extends [:kotoba/Resource])
-    (:implements [:network-awai-app-coverage/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :network-awai-app-coverage/entityId)
-    (:required [:network-awai-app-coverage/entityId :network-awai-app-coverage/rateValue :network-awai-app-coverage/measuredAt :network-awai-app-coverage/sourceModule :network-awai-app-coverage/isParityVerified])
-    (:invariant "rateValue must be between 0.0 and 1.0 inclusive; measuredAt must not be null.")
-    (:meaning "Represents a single measured code coverage ratio for a module or test suite."))
+    (:required [:network-awai-app-coverage/entityId :network-awai-app-coverage/suiteName :network-awai-app-coverage/rateValue :network-awai-app-coverage/isParityVerified :network-awai-app-coverage/computedAt])
+    (:invariant "rateValue must be in [0.0, 1.0] and isParityVerified must be true before publication.")
+    (:meaning "Represents the computed ratio of covered to total code paths in a test suite."))
 
   (class :network-awai-app-coverage/WasmArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:network-awai-app-coverage/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :network-awai-app-coverage/entityId)
-    (:required [:network-awai-app-coverage/entityId :network-awai-app-coverage/artifactPath :network-awai-app-coverage/sourceClojurePath :network-awai-app-coverage/compiledAt :network-awai-app-coverage/publicationStatus])
-    (:invariant "artifactPath and sourceClojurePath must both be non-empty; publicationStatus must be one of draft, published, or archived.")
-    (:meaning "Encapsulates a compiled WebAssembly binary and its provenance metadata."))
+    (:required [:network-awai-app-coverage/entityId :network-awai-app-coverage/artifactPath :network-awai-app-coverage/sha256Digest :network-awai-app-coverage/isPublished :network-awai-app-coverage/publishedAt])
+    (:invariant "sha256Digest must match the binary content and isPublished must be false before publication.")
+    (:meaning "Encapsulates a compiled WebAssembly binary with provenance and publication state."))
 
   (class :network-awai-app-coverage/KotobaRegistryEntry
     (:extends [:kotoba/Resource])
-    (:implements [:network-awai-app-coverage/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :network-awai-app-coverage/entityId)
-    (:required [:network-awai-app-coverage/entityId :network-awai-app-coverage/className :network-awai-app-coverage/roleDescription :network-awai-app-coverage/registeredAt :network-awai-app-coverage/isActive])
-    (:invariant "className must match PascalCase pattern; isActive defaults to true upon registration.")
-    (:meaning "A typed registry record that binds a PascalCase class name to a semantic role within the ontology."))
-
-  (class :network-awai-app-coverage/AppView
-    (:extends [:kotoba/Resource])
-    (:implements [:network-awai-app-coverage/DomainGovernedArtifact])
-    (:primary-key :network-awai-app-coverage/entityId)
-    (:required [:network-awai-app-coverage/entityId :network-awai-app-coverage/viewId :network-awai-app-coverage/routePath :network-awai-app-coverage/lastDeployedAt :network-awai-app-coverage/isLive])
-    (:invariant "routePath must begin with a forward slash; isLive must be explicitly set before deployment.")
-    (:meaning "A SvelteKit frontend view that consumes coverage snapshots and renders dashboards."))
-
-  (class :network-awai-app-coverage/CoverageSnapshot
-    (:extends [:kotoba/Resource])
-    (:implements [:network-awai-app-coverage/DomainGovernedArtifact])
-    (:primary-key :network-awai-app-coverage/entityId)
-    (:required [:network-awai-app-coverage/entityId :network-awai-app-coverage/snapshotType :network-awai-app-coverage/assetPath :network-awai-app-coverage/generatedAt :network-awai-app-coverage/recordCount])
-    (:invariant "snapshotType must be bpmn-coverage or test-coverage; recordCount must be a non-negative integer.")
-    (:meaning "An immutable point-in-time capture of coverage data served as a static JSON asset."))
+    (:required [:network-awai-app-coverage/entityId :network-awai-app-coverage/conceptName :network-awai-app-coverage/roleDescription :network-awai-app-coverage/invariantText :network-awai-app-coverage/registeredAt])
+    (:invariant "conceptName must be unique across all entries and invariantText must be non-empty.")
+    (:meaning "A governed concept entry in the Kotoba S-form registry used for ontology validation."))
 
   (class :network-awai-app-coverage/MigrationRecord
     (:extends [:kotoba/Resource])
-    (:implements [:network-awai-app-coverage/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :network-awai-app-coverage/entityId)
-    (:required [:network-awai-app-coverage/entityId :network-awai-app-coverage/migrationName :network-awai-app-coverage/status :network-awai-app-coverage/startedAt :network-awai-app-coverage/completedAt])
-    (:invariant "status must be one of pending, in-progress, completed, or failed; completedAt is null unless status is completed.")
-    (:meaning "Tracks the lifecycle of a data migration step within the EDN migration pipeline."))
+    (:required [:network-awai-app-coverage/entityId :network-awai-app-coverage/migrationStep :network-awai-app-coverage/isCompleted :network-awai-app-coverage/completedAt])
+    (:invariant "isCompleted must be false until validationDigest is set and completedAt is non-null.")
+    (:meaning "Tracks the lifecycle of a migration step from legacy to OSDK-governed state."))
+
+  (class :network-awai-app-coverage/AppView
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :network-awai-app-coverage/entityId)
+    (:required [:network-awai-app-coverage/entityId :network-awai-app-coverage/viewId :network-awai-app-coverage/isDeployed :network-awai-app-coverage/deployedAt :network-awai-app-coverage/wranglerDomain])
+    (:invariant "isDeployed must be true and deployedAt must be non-null for the view to serve traffic.")
+    (:meaning "A deployed application view that surfaces coverage data to operators."))
+
+  (class :network-awai-app-coverage/CoverageSnapshot
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :network-awai-app-coverage/entityId)
+    (:required [:network-awai-app-coverage/entityId :network-awai-app-coverage/snapshotPath :network-awai-app-coverage/snapshotRate :network-awai-app-coverage/capturedAt])
+    (:invariant "snapshotRate must equal the CoverageRate.rateValue at the time of capture.")
+    (:meaning "An immutable point-in-time capture of coverage metrics for audit and rollback."))
 
   (relation :network-awai-app-coverage/producesWasmArtifact
     (:from :network-awai-app-coverage/CoverageRate)
     (:to :network-awai-app-coverage/WasmArtifact)
     (:foreign-key :network-awai-app-coverage/entityId))
 
-  (relation :network-awai-app-coverage/registersCoverageConcept
-    (:from :network-awai-app-coverage/KotobaRegistryEntry)
-    (:to :network-awai-app-coverage/CoverageRate)
+  (relation :network-awai-app-coverage/registersKotobaEntry
+    (:from :network-awai-app-coverage/WasmArtifact)
+    (:to :network-awai-app-coverage/KotobaRegistryEntry)
     (:foreign-key :network-awai-app-coverage/entityId))
 
-  (relation :network-awai-app-coverage/servesSnapshot
-    (:from :network-awai-app-coverage/AppView)
-    (:to :network-awai-app-coverage/CoverageSnapshot)
+  (relation :network-awai-app-coverage/deploysToAppView
+    (:from :network-awai-app-coverage/CoverageSnapshot)
+    (:to :network-awai-app-coverage/AppView)
     (:foreign-key :network-awai-app-coverage/entityId))
 
   (relation :network-awai-app-coverage/tracksMigration
-    (:from :network-awai-app-coverage/WasmArtifact)
-    (:to :network-awai-app-coverage/MigrationRecord)
+    (:from :network-awai-app-coverage/MigrationRecord)
+    (:to :network-awai-app-coverage/AppView)
     (:foreign-key :network-awai-app-coverage/entityId))
 
-  (relation :network-awai-app-coverage/validatesWithSnapshot
+  (relation :network-awai-app-coverage/validatesWithEntry
     (:from :network-awai-app-coverage/CoverageRate)
-    (:to :network-awai-app-coverage/CoverageSnapshot)
+    (:to :network-awai-app-coverage/KotobaRegistryEntry)
     (:foreign-key :network-awai-app-coverage/entityId))
+
+  (cross-relation :network-awai-app-coverage/networkAwaiAppCoverageToRepositoryAnchor
+    (:from :network-awai-app-coverage/CoverageRate)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :network-awai-app-coverage/repositoryAnchorId))
+
+  (cross-relation :network-awai-app-coverage/networkAwaiAppCoverageToCanonicalParent
+    (:from :network-awai-app-coverage/CoverageRate)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :network-awai-app-coverage/canonicalTargetId))
 
   (action :network-awai-app-coverage/compute-coverage-rate
     (:target :network-awai-app-coverage/CoverageRate)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Recalculates the coverage rate for a given module by running the Clojure test suite and producing a new measurement."))
+    (:meaning "Invokes the aiueos/coverage_rate.cljk WASM module to compute a new coverage rate and creates a CoverageRate object."))
 
   (action :network-awai-app-coverage/publish-wasm-artifact
     (:target :network-awai-app-coverage/WasmArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Transitions a WASM artifact from draft to published state, making it available for edge computation."))
+    (:meaning "Publishes a compiled WASM artifact with provenance metadata and marks it as published."))
 
   (action :network-awai-app-coverage/register-kotoba-entry
     (:target :network-awai-app-coverage/KotobaRegistryEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Adds a new class definition to the Kotoba registry with role and invariant metadata."))
-
-  (action :network-awai-app-coverage/deploy-app-view
-    (:target :network-awai-app-coverage/AppView)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Triggers a deployment of the Svelte application view to the edge runtime and marks it as live."))
-
-  (action :network-awai-app-coverage/generate-coverage-snapshot
-    (:target :network-awai-app-coverage/CoverageSnapshot)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Produces a new JSON snapshot of current coverage data and places it in the static asset directory."))
+    (:meaning "Registers a new Kotoba S-form concept in the registry with role and invariant constraints."))
 
   (action :network-awai-app-coverage/complete-migration
     (:target :network-awai-app-coverage/MigrationRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a migration record as completed and records the completion timestamp."))
+    (:meaning "Marks a migration step as completed and records the validation digest for VALIDATE_AND_EXECUTE admission."))
+
+  (action :network-awai-app-coverage/deploy-app-view
+    (:target :network-awai-app-coverage/AppView)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers deployment of the coverage UI app view via Wrangler and updates deployment status."))
+
+  (action :network-awai-app-coverage/generate-coverage-snapshot
+    (:target :network-awai-app-coverage/CoverageSnapshot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Captures the current coverage rate into an immutable snapshot stored as latest.json."))
 
 )

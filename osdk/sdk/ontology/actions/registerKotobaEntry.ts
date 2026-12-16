@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerKotobaEntry {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    className: {
-      displayName: 'ClassName';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    conceptName: {
+      displayName: 'ConceptName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -47,17 +53,29 @@ export namespace registerKotobaEntry {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    invariantText: {
+      displayName: 'InvariantText';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
     registeredAt: {
       displayName: 'RegisteredAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     roleDescription: {
       displayName: 'RoleDescription';
@@ -80,10 +98,12 @@ export namespace registerKotobaEntry {
   };
 
   /**
-   * Adds a new class definition to the Kotoba registry with role and invariant metadata.
+   * Registers a new Kotoba S-form concept in the registry with role and invariant constraints.
    */
   export interface Params {
-    readonly className: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly conceptName: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -95,9 +115,13 @@ export namespace registerKotobaEntry {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly invariantText: ActionParam.PrimitiveType<'string'>;
 
-    readonly registeredAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly roleDescription: ActionParam.PrimitiveType<'string'>;
 
@@ -109,7 +133,7 @@ export namespace registerKotobaEntry {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Adds a new class definition to the Kotoba registry with role and invariant metadata.
+     * Registers a new Kotoba S-form concept in the registry with role and invariant constraints.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerKotobaEntry.Params,
@@ -124,20 +148,23 @@ export namespace registerKotobaEntry {
 }
 
 /**
- * Adds a new class definition to the Kotoba registry with role and invariant metadata.
+ * Registers a new Kotoba S-form concept in the registry with role and invariant constraints.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} className
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} conceptName
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"timestamp">} registeredAt
+ * @param {ActionParam.PrimitiveType<"string">} invariantText
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} roleDescription
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -145,7 +172,7 @@ export namespace registerKotobaEntry {
 export interface registerKotobaEntry extends ActionDefinition<registerKotobaEntry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerKotobaEntry';
-    description: 'Adds a new class definition to the Kotoba registry with role and invariant metadata.';
+    description: 'Registers a new Kotoba S-form concept in the registry with role and invariant constraints.';
     displayName: 'Register Kotoba Entry';
     modifiedEntities: {
       KotobaRegistryEntry: {

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WasmArtifact } from './WasmArtifact.js';
+import type { AppView } from './AppView.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +17,31 @@ import type {
 
 export namespace MigrationRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'migrationName'
-    | 'startedAt'
-    | 'status'
+    | 'isCompleted'
+    | 'migrationStep'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly trackedArtifacts: $SingleLinkAccessor<WasmArtifact>;
+    readonly migrationRecord: AppView.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +81,27 @@ export namespace MigrationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'MigrationName'
+     *   display name: 'IsCompleted'
      */
-    readonly migrationName: $PropType['string'] | undefined;
+    readonly isCompleted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StartedAt'
+     *   display name: 'MigrationStep'
      */
-    readonly startedAt: $PropType['timestamp'] | undefined;
+    readonly migrationStep: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +144,7 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     strictProps: MigrationRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MigrationRecord';
-    description: 'A tracked migration step in the EDN migration pipeline for transitioning coverage data between formats.';
+    description: 'Tracks the state of a migration step from the legacy system to the OSDK-governed ontology, per MIGRATION-TODO.md and migration.edn.';
     displayName: 'Migration Record';
     icon: {
       type: 'blueprint';
@@ -139,18 +153,24 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      trackedArtifacts: $ObjectMetadata.Link<WasmArtifact, false>;
+      migrationRecord: $ObjectMetadata.Link<AppView, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +210,27 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MigrationName'
+       *   display name: 'IsCompleted'
        */
-      migrationName: $PropertyDef<'string', 'nullable', 'single'>;
+      isCompleted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StartedAt'
+       *   display name: 'MigrationStep'
        */
-      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      migrationStep: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'OntologyVerificationState'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

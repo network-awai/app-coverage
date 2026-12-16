@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CoverageRate } from './CoverageRate.js';
-import type { MigrationRecord } from './MigrationRecord.js';
+import type { KotobaRegistryEntry } from './KotobaRegistryEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,20 +19,23 @@ import type {
 export namespace WasmArtifact {
   export type PropertyKeys =
     | 'artifactPath'
-    | 'compiledAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'publicationStatus'
-    | 'sourceClojurePath'
+    | 'isPublished'
+    | 'ontologyVerificationState'
+    | 'publishedAt'
+    | 'repositoryAnchorId'
+    | 'sha256Digest'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly migrationHistory: MigrationRecord.ObjectSet;
-    readonly producedArtifacts: $SingleLinkAccessor<CoverageRate>;
+    readonly derivedArtifacts: $SingleLinkAccessor<CoverageRate>;
+    readonly sourceArtifact: KotobaRegistryEntry.ObjectSet;
   }
 
   export interface Props {
@@ -45,9 +48,9 @@ export namespace WasmArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'CompiledAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly compiledAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,15 +84,33 @@ export namespace WasmArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'PublicationStatus'
+     *   display name: 'IsPublished'
      */
-    readonly publicationStatus: $PropType['string'] | undefined;
+    readonly isPublished: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceClojurePath'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceClojurePath: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PublishedAt'
+     */
+    readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Sha256Digest'
+     */
+    readonly sha256Digest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +153,7 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
     strictProps: WasmArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WasmArtifact';
-    description: 'A compiled WebAssembly binary produced from Clojure source, used for on-chain or edge computation.';
+    description: 'A compiled WebAssembly binary produced from aiueos/coverage_rate.cljk, tracked with provenance and publication metadata.';
     displayName: 'WASM Artifact';
     icon: {
       type: 'blueprint';
@@ -141,14 +162,14 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      migrationHistory: $ObjectMetadata.Link<MigrationRecord, true>;
-      producedArtifacts: $ObjectMetadata.Link<CoverageRate, false>;
+      derivedArtifacts: $ObjectMetadata.Link<CoverageRate, false>;
+      sourceArtifact: $ObjectMetadata.Link<KotobaRegistryEntry, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -163,9 +184,9 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CompiledAt'
+       *   display name: 'CanonicalTargetId'
        */
-      compiledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,15 +220,33 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PublicationStatus'
+       *   display name: 'IsPublished'
        */
-      publicationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceClojurePath'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceClojurePath: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PublishedAt'
+       */
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Sha256Digest'
+       */
+      sha256Digest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

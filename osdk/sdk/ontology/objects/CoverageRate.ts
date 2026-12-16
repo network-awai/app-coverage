@@ -3,7 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { WasmArtifact } from './WasmArtifact.js';
 import type { KotobaRegistryEntry } from './KotobaRegistryEntry.js';
-import type { CoverageSnapshot } from './CoverageSnapshot.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,25 +20,41 @@ import type {
 
 export namespace CoverageRate {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'computedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isParityVerified'
-    | 'measuredAt'
+    | 'ontologyVerificationState'
     | 'rateValue'
-    | 'sourceModule'
+    | 'repositoryAnchorId'
+    | 'suiteName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly registryEntries: $SingleLinkAccessor<KotobaRegistryEntry>;
-    readonly sourceRates: WasmArtifact.ObjectSet;
-    readonly validatedRates: CoverageSnapshot.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly sourceCoverageRate: WasmArtifact.ObjectSet;
+    readonly sourceRate: KotobaRegistryEntry.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ComputedAt'
+     */
+    readonly computedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -77,9 +94,9 @@ export namespace CoverageRate {
     /**
      *   property status: active
      *
-     *   display name: 'MeasuredAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly measuredAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,9 +106,15 @@ export namespace CoverageRate {
     /**
      *   property status: active
      *
-     *   display name: 'SourceModule'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceModule: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SuiteName'
+     */
+    readonly suiteName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -134,7 +157,7 @@ export interface CoverageRate extends $ObjectTypeDefinition {
     strictProps: CoverageRate.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CoverageRate';
-    description: 'A computed code coverage metric derived from Clojure/Kotoba test suites and WASM compilation artifacts.';
+    description: 'Computed code coverage rate for a given test suite or BPMN flow, derived from aiueos/coverage-rate.edn and coverage_rate.cljk.';
     displayName: 'Coverage Rate';
     icon: {
       type: 'blueprint';
@@ -143,20 +166,33 @@ export interface CoverageRate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      registryEntries: $ObjectMetadata.Link<KotobaRegistryEntry, false>;
-      sourceRates: $ObjectMetadata.Link<WasmArtifact, true>;
-      validatedRates: $ObjectMetadata.Link<CoverageSnapshot, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      sourceCoverageRate: $ObjectMetadata.Link<WasmArtifact, true>;
+      sourceRate: $ObjectMetadata.Link<KotobaRegistryEntry, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ComputedAt'
+       */
+      computedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,9 +232,9 @@ export interface CoverageRate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MeasuredAt'
+       *   display name: 'OntologyVerificationState'
        */
-      measuredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -208,9 +244,15 @@ export interface CoverageRate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceModule'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceModule: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SuiteName'
+       */
+      suiteName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

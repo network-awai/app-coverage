@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { AppView } from './AppView.js';
-import type { CoverageRate } from './CoverageRate.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,30 +17,37 @@ import type {
 
 export namespace CoverageSnapshot {
   export type PropertyKeys =
-    | 'assetPath'
+    | 'canonicalTargetId'
+    | 'capturedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'generatedAt'
     | 'governanceStatus'
-    | 'recordCount'
-    | 'snapshotType'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'snapshotPath'
+    | 'snapshotRate'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly servedSnapshots: $SingleLinkAccessor<AppView>;
-    readonly validationSnapshots: $SingleLinkAccessor<CoverageRate>;
+    readonly sourceSnapshot: AppView.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssetPath'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly assetPath: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CapturedAt'
+     */
+    readonly capturedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -69,27 +75,33 @@ export namespace CoverageSnapshot {
     /**
      *   property status: active
      *
-     *   display name: 'GeneratedAt'
-     */
-    readonly generatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly recordCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotType'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly snapshotType: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SnapshotPath'
+     */
+    readonly snapshotPath: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SnapshotRate'
+     */
+    readonly snapshotRate: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +144,7 @@ export interface CoverageSnapshot extends $ObjectTypeDefinition {
     strictProps: CoverageSnapshot.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CoverageSnapshot';
-    description: 'A point-in-time JSON snapshot of coverage data served as static assets to the application view.';
+    description: 'An immutable point-in-time snapshot of coverage data, stored as latest.json in the app view static assets.';
     displayName: 'Coverage Snapshot';
     icon: {
       type: 'blueprint';
@@ -141,14 +153,13 @@ export interface CoverageSnapshot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      servedSnapshots: $ObjectMetadata.Link<AppView, false>;
-      validationSnapshots: $ObjectMetadata.Link<CoverageRate, false>;
+      sourceSnapshot: $ObjectMetadata.Link<AppView, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,9 +168,15 @@ export interface CoverageSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AssetPath'
+       *   display name: 'CanonicalTargetId'
        */
-      assetPath: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CapturedAt'
+       */
+      capturedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -187,27 +204,33 @@ export interface CoverageSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GeneratedAt'
-       */
-      generatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordCount'
+       *   display name: 'OntologyVerificationState'
        */
-      recordCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotType'
+       *   display name: 'RepositoryAnchorId'
        */
-      snapshotType: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SnapshotPath'
+       */
+      snapshotPath: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SnapshotRate'
+       */
+      snapshotRate: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
